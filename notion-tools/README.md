@@ -1,42 +1,38 @@
-[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/X1fiE4koKU88Z9sKwWoPAH/MVwdZy6GG5cejebNhSpJaw/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/X1fiE4koKU88Z9sKwWoPAH/MVwdZy6GG5cejebNhSpJaw/tree/main)
-![Crates.io Version](https://img.shields.io/crates/v/notion-tools?style=flat-square&color=blue)
+[![CI](https://github.com/akitenkrad/rs-notion-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/akitenkrad/rs-notion-tools/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/notion-tools.svg)](https://crates.io/crates/notion-tools)
 
-# notnion-tools
+# notion-tools
 
-`notion-tools` is a collection of utilities designed to enhance your productivity with Notion. These tools provide additional functionalities and integrations that are not available out-of-the-box, making it easier to manage and automate your Notion workflows.
+`notion-tools` is an async Rust client for Notion databases, data sources, pages, and blocks. It
+targets Notion API version `2026-03-11`.
 
--> [Document](https://docs.rs/notion-tools/latest/notion_tools/index.html)
+## Configuration
 
-<img src="../LOGO.png" alt="LOGO" width="150" height="150">
+Set `NOTION_API_KEY`, `NOTION_DATABASE_ID`, and `NOTION_DATA_SOURCE_ID` in the process environment.
+The API key is required. The IDs can instead be configured with `Notion::database` and
+`Notion::data_source`.
 
-## Usage
+To discover a data-source ID, call `retrieve_a_database` and inspect `database.data_sources` for
+the desired `id` and `name`.
 
-To use this library, you need to set the `NOTION_API_KEY` and `NOTION_DATABASE_ID` environment
-variables. The `NOTION_API_KEY` is required for authentication, while the `NOTION_DATABASE_ID`
-is optional and can be set later using the `database` method.
+## Implemented API
 
-## Implemented endpoints
+| Notion operation | Public method |
+|---|---|
+| Retrieve a database | `retrieve_a_database` |
+| Retrieve a data source | `retrieve_a_data_source` |
+| Query a data source | `query_data_source` |
+| Create a page | `create_a_page` |
+| Retrieve a page | `retrieve_a_page` |
+| Update a page | `update_a_page` |
+| Trash a page | `trash_a_page` |
+| Restore a page | `restore_a_page` |
+| Append block children | `append_block_children` |
 
-| Endpoint | Implemented |
-|---|:---:|
-| [Create a Token](https://developers.notion.com/reference/create-a-token) | - |
-| [Append block children](https://developers.notion.com/reference/patch-block-children) | ✅ |
-| [Retrieve a block](https://developers.notion.com/reference/retrieve-a-block) | - |
-| [Retrieve block children](https://developers.notion.com/reference/get-block-children) | - |
-| [Update a block](https://developers.notion.com/reference/update-a-block) | - |
-| [Delete a block](https://developers.notion.com/reference/delete-a-block) | - |
-| [Create a page](https://developers.notion.com/reference/post-page) | ✅ |
-| [Retrieve a page](https://developers.notion.com/reference/retrieve-a-page) | ✅ |
-| [Retrieve a page property item](https://developers.notion.com/reference/retrieve-a-page-property-item) | - |
-| [Update page properties](https://developers.notion.com/reference/patch-page) | ✅ |
-| [Archive a page](https://developers.notion.com/reference/archive-a-page) | ✅ |
-| [Create a database](https://developers.notion.com/reference/create-a-database) | - |
-| [Query a database](https://developers.notion.com/reference/post-database-query) | ✅ |
-| [Retrieve a database](https://developers.notion.com/reference/retrieve-a-database) | ✅ |
-| [Update a database](https://developers.notion.com/reference/update-a-database) | - |
-| [List all users](https://developers.notion.com/reference/get-users) | - |
-| [Retrieve a user](https://developers.notion.com/reference/get-user) | - |
-| [Retrieve your token's bot user](https://developers.notion.com/reference/get-self) | - |
-| [Create comment](https://developers.notion.com/reference/create-a-comment) | - |
-| [Retrieve comments](https://developers.notion.com/reference/retrieve-a-comment) | - |
-| [Search by title](https://developers.notion.com/reference/post-search) | - |
+See the [repository README](https://github.com/akitenkrad/rs-notion-tools#readme) for complete
+examples. For migration from 0.1.x, see the
+[changelog](https://github.com/akitenkrad/rs-notion-tools/blob/main/CHANGELOG.md).
+
+## License
+
+Licensed under either the Apache License, Version 2.0 or the MIT License, at your option.
