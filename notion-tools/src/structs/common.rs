@@ -50,11 +50,11 @@ pub struct Icon {
 }
 
 impl Icon {
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(emoji: String) -> Self {
-        let icon = Icon {
+        Icon {
             emoji: emoji.to_string(),
-        };
-        return icon;
+        }
     }
 }
 
@@ -121,12 +121,11 @@ pub struct SelectOption {
 impl SelectOption {
     pub fn new(name: String, color: Color) -> Self {
         let name = name.replace(",", " ");
-        let option = SelectOption {
+        SelectOption {
             id: "".to_string(),
             name: name.to_string(),
             color,
-        };
-        return option;
+        }
     }
 }
 
@@ -160,10 +159,13 @@ pub struct User {
     pub person: Email,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub enum ParentType {
     #[serde(rename = "database_id")]
     Database,
+    #[serde(rename = "data_source_id")]
+    #[default]
+    DataSource,
     #[serde(rename = "page_id")]
     Page,
     #[serde(rename = "workspace_id")]
@@ -172,18 +174,14 @@ pub enum ParentType {
     Block,
 }
 
-impl Default for ParentType {
-    fn default() -> Self {
-        return ParentType::Database;
-    }
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Parent {
     #[serde(rename = "type", default = "ParentType::default")]
     pub type_name: ParentType,
     #[serde(default = "Option::default", skip_serializing_if = "Option::is_none")]
     pub database_id: Option<String>,
+    #[serde(default = "Option::default", skip_serializing_if = "Option::is_none")]
+    pub data_source_id: Option<String>,
     #[serde(default = "Option::default", skip_serializing_if = "Option::is_none")]
     pub page_id: Option<String>,
     #[serde(default = "Option::default", skip_serializing_if = "Option::is_none")]
@@ -194,55 +192,67 @@ pub struct Parent {
 
 impl Parent {
     fn database(database_id: String) -> Self {
-        let parent = Parent {
+        Parent {
             type_name: ParentType::Database,
             database_id: Some(database_id.to_string()),
+            data_source_id: None,
             page_id: None,
             workspace_id: None,
             block_id: None,
-        };
-        return parent;
+        }
+    }
+
+    fn data_source(data_source_id: String) -> Self {
+        Parent {
+            type_name: ParentType::DataSource,
+            database_id: None,
+            data_source_id: Some(data_source_id),
+            page_id: None,
+            workspace_id: None,
+            block_id: None,
+        }
     }
 
     fn page(page_id: String) -> Self {
-        let parent = Parent {
+        Parent {
             type_name: ParentType::Page,
             database_id: None,
+            data_source_id: None,
             page_id: Some(page_id.to_string()),
             workspace_id: None,
             block_id: None,
-        };
-        return parent;
+        }
     }
 
     fn workspace(workspace_id: String) -> Self {
-        let parent = Parent {
+        Parent {
             type_name: ParentType::Workspace,
             database_id: None,
+            data_source_id: None,
             page_id: None,
             workspace_id: Some(workspace_id.to_string()),
             block_id: None,
-        };
-        return parent;
+        }
     }
 
     fn block(block_id: String) -> Self {
-        let parent = Parent {
+        Parent {
             type_name: ParentType::Block,
             database_id: None,
+            data_source_id: None,
             page_id: None,
             workspace_id: None,
             block_id: Some(block_id.to_string()),
-        };
-        return parent;
+        }
     }
 
     pub fn from(parent_type: ParentType, parent_id: String) -> Self {
         match parent_type {
-            ParentType::Database => return Parent::database(parent_id),
-            ParentType::Page => return Parent::page(parent_id),
-            ParentType::Workspace => return Parent::workspace(parent_id),
-            ParentType::Block => return Parent::block(parent_id),
+            ParentType::Database => Parent::database(parent_id),
+            ParentType::DataSource => Parent::data_source(parent_id),
+            ParentType::Page => Parent::page(parent_id),
+            ParentType::Workspace => Parent::workspace(parent_id),
+            ParentType::Block => Parent::block(parent_id),
         }
     }
 }
@@ -274,15 +284,14 @@ pub struct AnnotationObject {
 
 impl Default for AnnotationObject {
     fn default() -> Self {
-        let annotation = AnnotationObject {
+        AnnotationObject {
             bold: false,
             italic: false,
             strikethrough: false,
             underline: false,
             code: false,
             color: "default".to_string(),
-        };
-        return annotation;
+        }
     }
 }
 
@@ -302,31 +311,27 @@ pub struct RichText {
 
 impl Default for RichText {
     fn default() -> Self {
-        let mut text = TextObject::default();
-        text.content = "".to_string();
-        let annotations = AnnotationObject::default();
-        let rich_text = RichText {
+        RichText {
             type_name: "text".to_string(),
-            text,
-            annotations,
+            text: TextObject::default(),
+            annotations: AnnotationObject::default(),
             plain_text: "".to_string(),
             href: None,
-        };
-        return rich_text;
+        }
     }
 }
 
 impl RichText {
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(value: String) -> Self {
-        let mut text = TextObject::default();
-        text.content = value.to_string();
-        let annotations = AnnotationObject::default();
-        let mut rich_text = RichText::default();
-        rich_text.type_name = "text".to_string();
-        rich_text.text = text;
-        rich_text.annotations = annotations;
-        rich_text.plain_text = value.to_string();
-        return rich_text;
+        RichText {
+            text: TextObject {
+                content: value.clone(),
+                ..Default::default()
+            },
+            plain_text: value,
+            ..Default::default()
+        }
     }
 
     pub fn from_str_with_annotations(
@@ -338,19 +343,21 @@ impl RichText {
         code: bool,
         color: String,
     ) -> Self {
-        let mut text = TextObject::default();
-        text.content = value.to_string();
-        let annotations = AnnotationObject {
-            bold,
-            italic,
-            underline,
-            strikethrough,
-            code,
-            color,
-        };
-        let mut rich_text = RichText::default();
-        rich_text.text = text;
-        rich_text.annotations = annotations;
-        return rich_text;
+        RichText {
+            text: TextObject {
+                content: value.clone(),
+                ..Default::default()
+            },
+            annotations: AnnotationObject {
+                bold,
+                italic,
+                underline,
+                strikethrough,
+                code,
+                color,
+            },
+            plain_text: value,
+            ..Default::default()
+        }
     }
 }

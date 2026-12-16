@@ -77,99 +77,104 @@ pub struct PageProperty {
 
 impl PageProperty {
     pub fn checkbox(value: bool) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "checkbox".to_string();
-        prop.checkbox = Some(value);
-        return prop;
+        PageProperty {
+            type_name: "checkbox".to_string(),
+            checkbox: Some(value),
+            ..Default::default()
+        }
     }
 
     pub fn date(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "date".to_string();
-        prop.date = Some(Date {
-            start: value.to_string(),
-        });
-        return prop;
+        PageProperty {
+            type_name: "date".to_string(),
+            date: Some(Date { start: value }),
+            ..Default::default()
+        }
     }
 
     pub fn email(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "email".to_string();
-        prop.email = Some(Email {
-            email: value.to_string(),
-        });
-        return prop;
+        PageProperty {
+            type_name: "email".to_string(),
+            email: Some(Email { email: value }),
+            ..Default::default()
+        }
     }
 
     pub fn multi_select(value: Vec<String>) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "multi_select".to_string();
-        let mut options = Vec::new();
-        value.iter().for_each(|v| {
-            options.push(SelectOption::new(v.to_string(), Color::Default));
-        });
-        prop.multi_select = Some(options);
-        return prop;
+        PageProperty {
+            type_name: "multi_select".to_string(),
+            multi_select: Some(
+                value
+                    .into_iter()
+                    .map(|item| SelectOption::new(item, Color::Default))
+                    .collect(),
+            ),
+            ..Default::default()
+        }
     }
 
     pub fn number(value: f64) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "number".to_string();
-        prop.number = Some(value);
-        return prop;
+        PageProperty {
+            type_name: "number".to_string(),
+            number: Some(value),
+            ..Default::default()
+        }
     }
 
     pub fn phone_number(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "phone_number".to_string();
-        prop.phone_number = Some(PhoneNumber {
-            phone_number: value.to_string(),
-        });
-        return prop;
+        PageProperty {
+            type_name: "phone_number".to_string(),
+            phone_number: Some(PhoneNumber {
+                phone_number: value,
+            }),
+            ..Default::default()
+        }
     }
 
     pub fn relation(value: Vec<String>) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "relation".to_string();
-        let mut relations = Vec::new();
-        value.iter().for_each(|v| {
-            relations.push(Relation { id: v.to_string() });
-        });
-        prop.relation = Some(relations);
-        return prop;
+        PageProperty {
+            type_name: "relation".to_string(),
+            relation: Some(value.into_iter().map(|id| Relation { id }).collect()),
+            ..Default::default()
+        }
     }
 
     pub fn rich_text(value: Vec<RichText>) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "rich_text".to_string();
-        prop.rich_text = Some(value);
-        return prop;
+        PageProperty {
+            type_name: "rich_text".to_string(),
+            rich_text: Some(value),
+            ..Default::default()
+        }
     }
 
     pub fn select(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "select".to_string();
-        prop.select = Some(SelectOption::new(value.to_string(), Color::Default));
-        return prop;
+        PageProperty {
+            type_name: "select".to_string(),
+            select: Some(SelectOption::new(value, Color::Default)),
+            ..Default::default()
+        }
     }
 
     pub fn status(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "status".to_string();
-        prop.status = Some(SelectOption::new(value.to_string(), Color::Default));
-        return prop;
+        PageProperty {
+            type_name: "status".to_string(),
+            status: Some(SelectOption::new(value, Color::Default)),
+            ..Default::default()
+        }
     }
     pub fn title(value: RichText) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "title".to_string();
-        prop.title = Some(vec![value]);
-        return prop;
+        PageProperty {
+            type_name: "title".to_string(),
+            title: Some(vec![value]),
+            ..Default::default()
+        }
     }
     pub fn url(value: String) -> Self {
-        let mut prop = PageProperty::default();
-        prop.type_name = "url".to_string();
-        prop.url = Some(value.to_string());
-        return prop;
+        PageProperty {
+            type_name: "url".to_string(),
+            url: Some(value),
+            ..Default::default()
+        }
     }
 
     pub fn get_value(&self) -> String {
@@ -252,7 +257,7 @@ impl PageProperty {
             }
             _ => {}
         }
-        return "".to_string();
+        "".to_string()
     }
 }
 
@@ -274,8 +279,6 @@ pub struct Page {
     pub created_by: User,
     #[serde(default = "User::default", skip_serializing)]
     pub last_edited_by: User,
-    #[serde(default = "bool::default", skip_serializing_if = "std::ops::Not::not")]
-    pub archived: bool,
     #[serde(default = "bool::default", skip_serializing)]
     pub in_trash: bool,
     #[serde(default = "Option::default", skip_serializing)]
@@ -294,10 +297,11 @@ pub struct Page {
 
 impl Default for Page {
     fn default() -> Self {
-        let page = Page {
+        Page {
             parent: Parent {
-                type_name: ParentType::Database,
+                type_name: ParentType::DataSource,
                 database_id: None,
+                data_source_id: None,
                 page_id: None,
                 workspace_id: None,
                 block_id: None,
@@ -309,7 +313,6 @@ impl Default for Page {
             last_edited_time: "".to_string(),
             created_by: User::default(),
             last_edited_by: User::default(),
-            archived: false,
             in_trash: false,
             next_cursor: None,
             has_more: false,
@@ -317,16 +320,16 @@ impl Default for Page {
             status: 200,
             code: "".to_string(),
             message: "".to_string(),
-        };
-        return page;
+        }
     }
 }
 
 impl Page {
     pub fn from_properties(properties: FxHashMap<String, PageProperty>) -> Self {
-        let mut page = Page::default();
-        page.properties = properties;
-        return page;
+        Page {
+            properties,
+            ..Default::default()
+        }
     }
 }
 

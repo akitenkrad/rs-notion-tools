@@ -3,12 +3,12 @@ resolver = "2"
 members = ["notion-tools"]
 
 [workspace.package]
-version = "0.1.7"
+version = "0.2.0"
 edition = "2021"
 authors = ["akitenkrad"]
-description = "Notion API tools"
+description = "Async Rust client for Notion databases, data sources, pages, and blocks"
 repository = "https://github.com/akitenkrad/rs-notion-tools.git"
-license = "MIT/Apache-2.0"
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 anyhow = "1.0.95"
