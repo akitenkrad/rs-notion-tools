@@ -1,58 +1,123 @@
-[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/X1fiE4koKU88Z9sKwWoPAH/MVwdZy6GG5cejebNhSpJaw/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/X1fiE4koKU88Z9sKwWoPAH/MVwdZy6GG5cejebNhSpJaw/tree/main) 
-![Crates.io Version](https://img.shields.io/crates/v/notion_tools?style=flat-square&color=blue)
+[![CI](https://github.com/akitenkrad/rs-notion-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/akitenkrad/rs-notion-tools/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/notion-tools.svg)](https://crates.io/crates/notion-tools)
 
 # notion-tools
 
-`notion-tools` is a library for interacting with the Notion API. It provides a convenient way to perform various operations such as retrieving databases, querying databases, creating pages, updating pages, archiving pages, and appending block children.
+`notion-tools` is an async Rust client for the Notion API. It provides typed helpers for databases,
+data sources, pages, and blocks, and targets Notion API version `2026-03-11`.
 
-<img src="LOGO.png" alt="LOGO" width="150" height="150">
+<img src="LOGO.png" alt="notion-tools logo" width="150" height="150">
 
-## Quick Start
+## Installation
 
-### Installation
-
-To start using `notion-tools`, just add it to your project's dependencies in the `Cargo.toml`.
-
-```bash
-> cargo add notion-tools
+```shell
+cargo add notion-tools
 ```
 
-Then, import it in your program.
+## Configuration
 
-```rust
-use notion_tools::Notion;
+The client reads these process environment variables:
+
+| Variable | Required | Purpose |
+|---|:---:|---|
+| `NOTION_API_KEY` | Yes | Notion integration token used for authentication |
+| `NOTION_DATABASE_ID` | For database retrieval | Database ID used by `retrieve_a_database` |
+| `NOTION_DATA_SOURCE_ID` | For data-source operations | Data-source ID used by retrieval, queries, and page creation examples |
+
+`NOTION_DATABASE_ID` and `NOTION_DATA_SOURCE_ID` may also be set at runtime with
+`Notion::database` and `Notion::data_source`.
+
+To find a data-source ID, set the database ID, call `retrieve_a_database`, and inspect the returned
+`database.data_sources`. Each entry contains an `id` and `name`. Store the selected `id` in
+`NOTION_DATA_SOURCE_ID`.
+
+## Examples
+
+### Query a data source
+
+`query_data_source` follows `next_cursor` automatically and concatenates all pages.
+
+```rust,no_run
+use anyhow::Result;
+use notion_tools::{Notion, structs::query_filter::*};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let mut filter = QueryFilter::new();
+    filter.args(FilterItem::status(
+        "Status".to_string(),
+        StatusFilterItem::equals("Ready".to_string()),
+    ));
+
+    let response = Notion::new().query_data_source(filter).await?;
+    println!("{} pages", response.results.len());
+    Ok(())
+}
 ```
 
-### Usage
+### Create a page
 
-To use this library, you need to set the `NOTION_API_KEY` and `NOTION_DATABASE_ID` environment variables. The `NOTION_API_KEY` is required for authentication, while the `NOTION_DATABASE_ID` is optional and can be set later using the `database` method.
+```rust,no_run
+use anyhow::Result;
+use fxhash::FxHashMap;
+use notion_tools::{Notion, structs::{common::*, page::*}};
 
-### Examples
+#[tokio::main]
+async fn main() -> Result<()> {
+    let notion = Notion::new();
+    let mut properties = FxHashMap::default();
+    properties.insert(
+        "Name".to_string(),
+        PageProperty::title(RichText::from_str("New page".to_string())),
+    );
 
-Examples to be added...
+    let mut page = Page::from_properties(properties);
+    page.parent = Parent::from(ParentType::DataSource, notion.data_source_id.clone());
+    let created = notion.create_a_page(&page).await?;
+    println!("{}", created.id);
+    Ok(())
+}
+```
 
-## Implemented endpoints
+### Append blocks
 
-| Endpoint | Implemented |
-|---|:---:|
-| [Create a Token](https://developers.notion.com/reference/create-a-token) | - |
-| [Append block children](https://developers.notion.com/reference/patch-block-children) | ✅ |
-| [Retrieve a block](https://developers.notion.com/reference/retrieve-a-block) | - |
-| [Retrieve block children](https://developers.notion.com/reference/get-block-children) | - |
-| [Update a block](https://developers.notion.com/reference/update-a-block) | - |
-| [Delete a block](https://developers.notion.com/reference/delete-a-block) | - |
-| [Create a page](https://developers.notion.com/reference/post-page) | ✅ |
-| [Retrieve a page](https://developers.notion.com/reference/retrieve-a-page) | - |
-| [Retrieve a page property item](https://developers.notion.com/reference/retrieve-a-page-property-item) | - |
-| [Update page properties](https://developers.notion.com/reference/patch-page) | ✅ |
-| [Archive a page](https://developers.notion.com/reference/archive-a-page) | ✅ |
-| [Create a database](https://developers.notion.com/reference/create-a-database) | - |
-| [Query a database](https://developers.notion.com/reference/post-database-query) | ✅ |
-| [Retrieve a database](https://developers.notion.com/reference/retrieve-a-database) | ✅ |
-| [Update a database](https://developers.notion.com/reference/update-a-database) | - |
-| [List all users](https://developers.notion.com/reference/get-users) | - |
-| [Retrieve a user](https://developers.notion.com/reference/get-user) | - |
-| [Retrieve your token's bot user](https://developers.notion.com/reference/get-self) | - |
-| [Create comment](https://developers.notion.com/reference/create-a-comment) | - |
-| [Retrieve comments](https://developers.notion.com/reference/retrieve-a-comment) | - |
-| [Search by title](https://developers.notion.com/reference/post-search) | - |
+```rust,no_run
+use anyhow::Result;
+use notion_tools::{Notion, structs::{block::Block, common::ParentType}};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let notion = Notion::new();
+    let page_id = "page-id".to_string();
+    let paragraph = Block::paragraph(
+        ParentType::Page,
+        page_id.clone(),
+        vec!["Hello from Rust".to_string()],
+    );
+
+    notion.append_block_children(page_id, vec![paragraph]).await?;
+    Ok(())
+}
+```
+
+## Implemented API
+
+| Notion operation | Public method |
+|---|---|
+| Retrieve a database | `retrieve_a_database` |
+| Retrieve a data source | `retrieve_a_data_source` |
+| Query a data source | `query_data_source` |
+| Create a page | `create_a_page` |
+| Retrieve a page | `retrieve_a_page` |
+| Update a page | `update_a_page` |
+| Trash a page | `trash_a_page` |
+| Restore a page | `restore_a_page` |
+| Append block children | `append_block_children` |
+
+The 0.2.0 release contains breaking changes from 0.1.x. See [CHANGELOG.md](CHANGELOG.md) for the
+migration table.
+
+## License
+
+Licensed under either of the [Apache License, Version 2.0](LICENSE_APACHE) or the
+[MIT License](LICENSE_MIT), at your option.

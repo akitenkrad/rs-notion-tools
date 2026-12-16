@@ -32,13 +32,13 @@
 //! # }
 //! ```
 //!
-//! ### Pagenation
+//! ### Pagination
 //!
-//! ```rust
+//! ```no_run
 //! # use notion_tools::Notion;
 //! # use notion_tools::structs::query_filter::{QueryFilter, StatusFilterItem, FilterItem};
 //! # #[tokio::main]
-//! # async fn main() {
+//! # async fn main() -> anyhow::Result<()> {
 //! let notion = Notion::new();
 //! let mut filter = QueryFilter::new();
 //! filter.args(FilterItem::status(
@@ -46,25 +46,12 @@
 //!     StatusFilterItem::is_not_empty(),
 //! ));
 //!
-//! let mut has_more = true;
-//!
-//! while has_more {
-//!     let response = notion.query_database(filter.clone()).await;
-//!
-//!     match response {
-//!         Ok(response) => {
-//!             has_more = response.has_more.unwrap_or(false);
-//!             filter.start_cursor = response.next_cursor.unwrap_or(String::new());
-//!             for result in response.results {
-//!                // Do something with the result
-//!             }
-//!         }
-//!         Err(e) => {
-//!             println!("{:?}", e);
-//!         }
-//!     }
-//!     # has_more = false;
+//! // Pagination is followed automatically and all pages are concatenated.
+//! let response = notion.query_data_source(filter).await?;
+//! for result in response.results {
+//!     println!("{}", result.id);
 //! }
+//! # Ok(())
 //! # }
 //! ```
 //!
@@ -873,5 +860,11 @@ impl QueryFilter {
 
     pub fn build(&self) -> String {
         serde_json::to_string(self).unwrap()
+    }
+}
+
+impl Default for QueryFilter {
+    fn default() -> Self {
+        Self::new()
     }
 }

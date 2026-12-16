@@ -222,7 +222,15 @@ pub struct DatabaseProperty {
     pub url: FxHashMap<String, String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DataSourceReference {
+    #[serde(default = "String::new")]
+    pub id: String,
+    #[serde(default = "String::new")]
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Database {
     #[serde(default = "String::new")]
     pub object: String,
@@ -247,7 +255,47 @@ pub struct Database {
     #[serde(default = "String::new")]
     pub url: String,
     #[serde(default = "bool::default")]
-    pub archived: bool,
+    pub in_trash: bool,
+    #[serde(default = "bool::default")]
+    pub is_inline: bool,
+    #[serde(default = "Option::default")]
+    pub public_url: Option<String>,
+    #[serde(default = "Vec::default")]
+    pub title: Vec<RichText>,
+    #[serde(default = "Vec::default")]
+    pub description: Vec<RichText>,
+    #[serde(default = "Vec::default")]
+    pub data_sources: Vec<DataSourceReference>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DataSource {
+    #[serde(default = "String::new")]
+    pub object: String,
+    #[serde(default = "u32::default", skip_serializing)]
+    pub status: u32,
+    #[serde(default = "String::new", skip_serializing)]
+    pub code: String,
+    #[serde(default = "String::new", skip_serializing)]
+    pub message: String,
+    #[serde(default = "String::new", skip_serializing)]
+    pub request_id: String,
+    #[serde(default = "String::new")]
+    pub id: String,
+    #[serde(default = "String::new")]
+    pub created_time: String,
+    #[serde(default = "String::new")]
+    pub last_edited_time: String,
+    #[serde(default = "User::default")]
+    pub created_by: User,
+    #[serde(default = "User::default")]
+    pub last_edited_by: User,
+    #[serde(default = "Parent::default")]
+    pub parent: Parent,
+    #[serde(default = "String::new")]
+    pub url: String,
+    #[serde(default = "bool::default")]
+    pub in_trash: bool,
     #[serde(default = "bool::default")]
     pub is_inline: bool,
     #[serde(default = "Option::default")]

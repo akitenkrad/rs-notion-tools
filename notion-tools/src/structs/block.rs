@@ -195,8 +195,6 @@ pub struct Block {
     pub created_by: User,
     #[serde(default = "User::default", skip_serializing)]
     pub last_edited_by: User,
-    #[serde(default = "bool::default", skip_serializing_if = "std::ops::Not::not")]
-    pub archived: bool,
     #[serde(default = "bool::default", skip_serializing)]
     pub in_trash: bool,
     #[serde(rename = "type", default = "String::new")]
@@ -267,10 +265,11 @@ pub struct Block {
 
 impl Default for Block {
     fn default() -> Self {
-        let block = Block {
+        Block {
             parent: Parent {
                 type_name: ParentType::Block,
                 database_id: None,
+                data_source_id: None,
                 page_id: None,
                 workspace_id: None,
                 block_id: None,
@@ -281,7 +280,6 @@ impl Default for Block {
             last_edited_time: "".to_string(),
             created_by: User::default(),
             last_edited_by: User::default(),
-            archived: false,
             in_trash: false,
             type_name: "".to_string(),
             has_children: false,
@@ -314,8 +312,7 @@ impl Default for Block {
             to_do: None,
             toggle: None,
             video: None,
-        };
-        return block;
+        }
     }
 }
 
@@ -330,23 +327,21 @@ impl Block {
             caption: vec![RichText::from_str(caption)],
             url: url.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "bookmark".to_string(),
             bookmark: Some(bookmark),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn breadcrumb(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "breadcrumb".to_string(),
             breadcrumb: Some(FxHashMap::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn bulleted_list_item(
@@ -362,13 +357,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "bulleted_list_item".to_string(),
             bulleted_list_item: Some(bulleted_list_item),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn callout(
@@ -380,43 +374,40 @@ impl Block {
     ) -> Self {
         let rich_text = vec![RichText::from_str(text)];
         let callout = Callout {
-            rich_text: rich_text,
+            rich_text,
             icon: Some(icon),
-            color: color,
+            color,
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "callout".to_string(),
             callout: Some(callout),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn child_database(parent_type: ParentType, parent_id: String, title: String) -> Self {
         let child_database = ChildDatabase {
             title: title.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "child_database".to_string(),
             child_database: Some(child_database),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn child_page(parent_type: ParentType, parent_id: String, title: String) -> Self {
         let child_page = ChildPage {
             title: title.to_string(),
         };
-        let block = Block {
+        Block {
             type_name: "child_page".to_string(),
             child_page: Some(child_page),
             parent: Parent::from(parent_type, parent_id),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn code(
@@ -432,83 +423,76 @@ impl Block {
             .map(|text| RichText::from_str(text.to_string()))
             .collect::<Vec<RichText>>();
         let code = Code {
-            caption: caption,
+            caption,
             rich_text: texts,
             language: language.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "code".to_string(),
             code: Some(code),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn column_list(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "column_list".to_string(),
             column_list: Some(FxHashMap::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn column(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "column".to_string(),
             column: Some(FxHashMap::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn divider(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "divider".to_string(),
             divider: Some(FxHashMap::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn embed(parent_type: ParentType, parent_id: String, url: String) -> Self {
         let embed = Embed {
             url: url.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "embed".to_string(),
             embed: Some(embed),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn equation(parent_type: ParentType, parent_id: String, expression: String) -> Self {
         let equation = Equation {
             expression: expression.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "equation".to_string(),
             equation: Some(equation),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn file(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "file".to_string(),
             file: Some(File::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn heading_1(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -520,13 +504,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "heading_1".to_string(),
             heading_1: Some(heading),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn heading_2(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -538,13 +521,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "heading_2".to_string(),
             heading_2: Some(heading),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn heading_3(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -556,13 +538,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "heading_3".to_string(),
             heading_3: Some(heading),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn image(parent_type: ParentType, parent_id: String, url: String) -> Self {
@@ -571,28 +552,26 @@ impl Block {
         };
         let image = Image {
             type_name: "external".to_string(),
-            external: external,
+            external,
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "image".to_string(),
             image: Some(image),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn link_preview(parent_type: ParentType, parent_id: String, url: String) -> Self {
         let link_preview = LinkPreview {
             url: url.to_string(),
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "link_preview".to_string(),
             link_preview: Some(link_preview),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn numbered_list_item(
@@ -608,13 +587,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "numbered_list_item".to_string(),
             numbered_list_item: Some(numbered_list_item),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn paragraph(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -626,13 +604,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "paragraph".to_string(),
             paragraph: Some(paragraph),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn pdf(parent_type: ParentType, parent_id: String, url: String) -> Self {
@@ -641,15 +618,14 @@ impl Block {
         };
         let pdf = Pdf {
             type_name: "external".to_string(),
-            external: external,
+            external,
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "pdf".to_string(),
             pdf: Some(pdf),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn quote(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -661,23 +637,21 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "quote".to_string(),
             quote: Some(quote),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn table(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "table".to_string(),
             table: Some(Table::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn table_row(parent_type: ParentType, parent_id: String, cells: Vec<String>) -> Self {
@@ -685,24 +659,22 @@ impl Block {
             .iter()
             .map(|cell| RichText::from_str(cell.to_string()))
             .collect::<Vec<RichText>>();
-        let table_row = TableRow { cells: cells };
-        let block = Block {
+        let table_row = TableRow { cells };
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "table_row".to_string(),
             table_row: Some(table_row),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn table_of_contents(parent_type: ParentType, parent_id: String) -> Self {
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "table_of_contents".to_string(),
             table_of_contents: Some(TableOfContents::default()),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn to_do(
@@ -717,16 +689,15 @@ impl Block {
             .collect::<Vec<RichText>>();
         let to_do = ToDo {
             rich_text: texts,
-            checked: checked,
+            checked,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "to_do".to_string(),
             to_do: Some(to_do),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn toggle_blocks(parent_type: ParentType, parent_id: String, texts: Vec<String>) -> Self {
@@ -738,13 +709,12 @@ impl Block {
             rich_text: texts,
             ..Default::default()
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "toggle".to_string(),
             toggle: Some(toggle),
             ..Default::default()
-        };
-        return block;
+        }
     }
 
     pub fn video(parent_type: ParentType, parent_id: String, url: String) -> Self {
@@ -753,15 +723,14 @@ impl Block {
         };
         let video = Video {
             type_name: "external".to_string(),
-            external: external,
+            external,
         };
-        let block = Block {
+        Block {
             parent: Parent::from(parent_type, parent_id),
             type_name: "video".to_string(),
             video: Some(video),
             ..Default::default()
-        };
-        return block;
+        }
     }
 }
 
